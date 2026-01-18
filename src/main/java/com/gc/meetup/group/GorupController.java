@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpStatus;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/groups")
@@ -43,8 +44,10 @@ public class GorupController {
     
 
     @PostMapping("/")
-    public ResponseEntity<ApiResponse<Group>> createGroup(@RequestBody Group group) {
-        Group newGroup = groupService.createGroup(group);
+    public ResponseEntity<ApiResponse<Group>> createGroup(@Valid @RequestBody CreateGroupRequest request) {
+        Group newGroup = groupService.createGroup(
+            new Group(null, request.getName(), request.getDescription(), request.getOrgniser(), null)
+        );
         ApiResponse<Group> response = new ApiResponse<>(201, "Group created successfully", newGroup);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
